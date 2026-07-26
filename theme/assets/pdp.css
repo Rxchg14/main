@@ -72,12 +72,12 @@
 .pdp-light .spec-table th,.pdp-light .spec-table td{border-bottom-color:var(--line-l)}
 .pdp-light .spec-table th{color:var(--mute)}
 .pdp-light .spec-table td{color:var(--ink)}
-.pdp-light .faq--nested details{border-top-color:var(--line-l)}
 .pdp-light .faq--nested summary{color:var(--ink)}
 .pdp-light .faq__body{color:var(--on-light-2)}
-/* base.css gives every .faq detail a bottom border; on the last one it lands
-   directly on the accordion's own bottom border and reads as a double rule. */
-.pdp-light .faq--nested details:last-child{border-bottom:0}
+/* base.css rules off every .faq row top and bottom. Nested inside the
+   accordion those separators stack up, so the questions run unruled. */
+.pdp-light .faq--nested,
+.pdp-light .faq--nested details{border-top:0;border-bottom:0}
 
 /* ==========================================================================
    Build the set — light rail
