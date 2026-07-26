@@ -254,8 +254,8 @@
     function pairNote(match) {
       var el = picker.querySelector('[data-pair-note]');
       if (!el || !match) return;
-      var tpl = el.getAttribute('data-pair-template') || '{{price}} per pair';
-      el.textContent = tpl.replace('{{price}}', times(match.price_html, 2));
+      var tpl = el.getAttribute('data-pair-template') || '[price] per pair';
+      el.textContent = tpl.replace('[price]', times(match.price_html, 2));
     }
 
     function markUnavailable(sel) {

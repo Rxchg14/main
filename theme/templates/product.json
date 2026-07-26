@@ -71,7 +71,7 @@
         "stock_badge": "In stock",
         "add_label": "Add to bag",
         "sold_label": "Sold out",
-        "pair_template": "{{price}} per pair",
+        "pair_template": "[price] per pair",
         "delivery_line": "Free delivery over €150 · Dispatched in 1–2 days",
         "default_qty": 2,
         "spec_label": "Specifications",

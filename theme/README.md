@@ -37,7 +37,9 @@ format and decimal separator.
 
 The mockup shows a fixed "€70,00 per pair" beside the price. Hardcoding that
 would be wrong at every weight other than 20kg, so the note is computed from the
-selected variant: the `pair_template` setting takes `{{price}}` and the theme
-substitutes twice the variant price, updating on variant change. A
+selected variant: the `pair_template` setting takes `[price]` and the theme
+substitutes twice the variant price, updating on variant change. Square
+brackets, not Liquid braces — Liquid's lexer rejects `{{` inside a string
+literal, so `replace: '{{price}}'` is a syntax error. A
 `custom.pair_note` metafield on a product overrides it when a fixed string is
 wanted.

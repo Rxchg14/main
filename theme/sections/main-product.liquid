@@ -61,7 +61,7 @@
         {%- elsif section.settings.pair_template != blank -%}
           {%- assign pair_price = v.price | times: 2 | money -%}
           <span class="buy__note" data-pair-note data-pair-template="{{ section.settings.pair_template | escape }}">
-            {{- section.settings.pair_template | replace: '{{price}}', pair_price -}}
+            {{- section.settings.pair_template | replace: '[price]', pair_price -}}
           </span>
         {%- endif -%}
       </div>
@@ -244,7 +244,7 @@
     { "type": "text", "id": "stock_badge", "label": "Stock badge", "default": "In stock" },
     { "type": "text", "id": "add_label", "label": "Add to cart label", "default": "Add to bag" },
     { "type": "text", "id": "sold_label", "label": "Sold out label", "default": "Sold out" },
-    { "type": "text", "id": "pair_template", "label": "Per-pair note", "info": "Uses {{price}} for twice the selected variant price. Leave blank to hide. A Pair note metafield on the product overrides this.", "default": "{{price}} per pair" },
+    { "type": "text", "id": "pair_template", "label": "Per-pair note", "info": "Uses [price] for twice the selected variant price. Leave blank to hide. A Pair note metafield on the product overrides this.", "default": "[price] per pair" },
     { "type": "text", "id": "delivery_line", "label": "Line under add to cart", "default": "Free delivery over €150 · Dispatched in 1–2 days" },
     { "type": "number", "id": "default_qty", "label": "Default quantity", "default": 1 },
     { "type": "header", "content": "Accordions" },
