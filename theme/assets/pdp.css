@@ -1,0 +1,112 @@
+/* RepRight — pdp.css
+   Light product detail page. Loaded by sections/main-product.liquid on top of
+   base.css, which dresses the rest of the store dark. Everything here is
+   scoped under .pdp-light so the dark components elsewhere are untouched. */
+
+.pdp-light{
+  --pdp-line:rgba(20,18,16,.16);
+  background:var(--light);
+  color:var(--ink);
+}
+
+/* ---------- breadcrumb ---------- */
+.pdp-light .crumb{color:var(--mute);font-size:.75rem}
+.pdp-light .crumb a:hover{color:var(--ink)}
+.pdp-light .crumb [aria-current]{color:var(--ink)}
+
+/* ---------- grid ---------- */
+.pdp-light .pdp{grid-template-columns:minmax(0,44%) minmax(0,1fr);gap:clamp(20px,2.6vw,44px)}
+
+/* ---------- gallery ---------- */
+.pdp-light .gallery__thumbs{grid-template-columns:repeat(4,1fr);gap:6px}
+.pdp-light .gallery__thumbs button{border-color:rgba(20,18,16,.12)}
+.pdp-light .gallery__thumbs button[aria-current=true]{border-color:var(--ink)}
+.pdp-light .gallery__flag{color:#2C1405}
+
+/* ---------- buy box ---------- */
+.pdp-light .buy{gap:16px}
+.pdp-light .buy__title{
+  font-size:clamp(1.35rem,2vw,1.65rem);font-weight:300;letter-spacing:-.01em;
+  line-height:1.15;text-transform:none;color:var(--ink);margin:4px 0 0;
+}
+.pdp-light .eyebrow{margin:0}
+.pdp-light .buy__price{font-size:1.35rem;font-weight:500;color:var(--ink)}
+.pdp-light .buy__price s{color:var(--mute)}
+.pdp-light .buy__note{font-size:.8rem;color:var(--mute)}
+.pdp-light .buy__summary{font-size:.82rem;line-height:1.6;color:var(--on-light-2)}
+
+/* ---------- options ---------- */
+.pdp-light .opt legend{color:var(--mute)}
+.pdp-light .opt__btn{
+  padding:7px 12px;font-size:.75rem;border-radius:var(--r);
+  border:1px solid var(--pdp-line);background:transparent;color:var(--mute);
+}
+.pdp-light .opt__btn:hover{border-color:rgba(20,18,16,.4);color:var(--ink)}
+.pdp-light .opt__btn[aria-pressed=true]{
+  background:var(--ink);color:#fff;border-color:var(--ink);font-weight:500;
+}
+.pdp-light .opt__btn[data-unavailable]{color:#B4B2A9;text-decoration:line-through;opacity:1}
+.pdp-light .opt__btn[data-unavailable][aria-pressed=true]{color:#fff;text-decoration:none}
+
+/* ---------- quantity + add ---------- */
+.pdp-light .qty{border:1px solid var(--pdp-line);border-radius:var(--r);background:#fff}
+.pdp-light .qty button{color:var(--mute);width:36px;height:42px}
+.pdp-light .qty button:hover{color:var(--ink)}
+.pdp-light .qty input{color:var(--ink);width:40px;font-weight:500;font-size:.82rem}
+.pdp-light .buy__actions .btn{
+  border-radius:var(--r);color:#2C1405;font-size:.72rem;letter-spacing:.1em;
+}
+.pdp-light .buy__delivery{color:var(--mute);font-size:.72rem}
+
+/* ---------- accordions ---------- */
+.pdp-light .pdp-acc{border-top-color:var(--line-l)}
+.pdp-light .pdp-acc>details{border-bottom-color:var(--line-l)}
+.pdp-light .pdp-acc>details>summary{padding:13px 0;font-size:.82rem}
+.pdp-light .pdp-acc>details>summary::after{border-color:var(--mute)}
+.pdp-light .pdp-acc__body{color:var(--on-light-2);font-size:.82rem}
+.pdp-light .spec-table th,.pdp-light .spec-table td{border-bottom-color:var(--line-l)}
+.pdp-light .spec-table th{color:var(--mute)}
+.pdp-light .spec-table td{color:var(--ink)}
+.pdp-light .faq--nested details{border-top-color:var(--line-l)}
+.pdp-light .faq--nested summary{color:var(--ink)}
+.pdp-light .faq__body{color:var(--on-light-2)}
+
+/* ==========================================================================
+   Assurance strip — Irish warehouse / warranty / returns
+   ========================================================================== */
+
+.trust{
+  background:var(--light-2);color:var(--ink);
+  padding-block:clamp(16px,2vw,26px);
+}
+.trust__grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(12px,1.6vw,24px);
+}
+.trust__item{display:flex;gap:10px;align-items:flex-start;min-width:0}
+.trust__item svg{width:18px;height:18px;flex:none;margin-top:1px;color:var(--accent)}
+.trust__title{font-size:.78rem;font-weight:500;margin:0;color:var(--ink)}
+.trust__note{font-size:.72rem;color:var(--mute);margin:2px 0 0}
+
+@media (max-width:720px){
+  .trust__grid{grid-template-columns:1fr;gap:12px}
+}
+
+/* ==========================================================================
+   Build the set — light rail
+   ========================================================================== */
+
+.pdp-rail{background:var(--light);color:var(--ink)}
+.pdp-rail .rail-head__heading{
+  font-size:.95rem;letter-spacing:.06em;text-transform:uppercase;
+  font-weight:400;color:var(--ink);margin:0;
+}
+.pdp-rail .rail-head__note{color:var(--mute)}
+.pdp-rail .dots button{background:rgba(20,18,16,.2)}
+.pdp-rail .dots button[aria-current=true]{background:var(--accent)}
+
+/* ---------- responsive ---------- */
+@media (max-width:980px){
+  .pdp-light .pdp{grid-template-columns:1fr}
+  .pdp-light .buy__delivery{text-align:left}
+}

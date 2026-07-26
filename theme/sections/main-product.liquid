@@ -1,0 +1,312 @@
+{{ 'pdp.css' | asset_url | stylesheet_tag }}
+
+{%- assign v = product.selected_or_first_available_variant -%}
+{%- assign faqs = product.metafields.custom.faqs.value -%}
+{%- assign add_label = section.settings.add_label | default: 'Add to cart' -%}
+{%- assign sold_label = section.settings.sold_label | default: 'Sold out' -%}
+
+<section class="band band--tight band--light pdp-light" style="padding-bottom:0">
+  <nav class="wrap crumb" aria-label="Breadcrumb">
+    <a href="/">Home</a>
+    {%- if collection -%}
+      <span aria-hidden="true">/</span><a href="{{ collection.url }}">{{ collection.title }}</a>
+    {%- endif -%}
+    {%- if product.type != blank and product.type != collection.title -%}
+      <span aria-hidden="true">/</span><span>{{ product.type }}</span>
+    {%- endif -%}
+    <span aria-hidden="true">/</span><span aria-current="page">{{ product.title }}</span>
+  </nav>
+</section>
+
+<section class="band band--light pdp-light">
+  <div class="wrap pdp">
+    <div class="gallery" data-gallery>
+      <div class="gallery__main" data-gallery-main>
+        {%- if product.featured_image -%}
+          <img src="{{ product.featured_image | image_url: width: 1200 }}" alt="{{ product.featured_image.alt | escape }}" width="1200" height="1200">
+        {%- else -%}
+          {{ 'product-1' | placeholder_svg_tag }}
+        {%- endif -%}
+        {%- if product.available and section.settings.stock_badge != blank -%}
+          <span class="gallery__flag">{{ section.settings.stock_badge }}</span>
+        {%- endif -%}
+      </div>
+      {%- if product.images.size > 1 -%}
+        <div class="gallery__thumbs">
+          {%- for image in product.images limit: 8 -%}
+            <button type="button" data-gallery-thumb
+                    data-full="{{ image | image_url: width: 1200 }}"
+                    data-alt="{{ image.alt | escape }}"
+                    aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+                    aria-label="View image {{ forloop.index }}">
+              <img src="{{ image | image_url: width: 240 }}" alt="" width="240" height="240" loading="lazy">
+            </button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="buy" data-variants>
+      <div>
+        {%- if product.type != blank -%}<p class="eyebrow">{{ product.type }}</p>{%- endif -%}
+        <h1 class="buy__title">{{ product.title }}</h1>
+      </div>
+
+      <div class="buy__pricing">
+        <p class="buy__price" data-variant-price>{% render 'price', target: v %}</p>
+        {%- assign pair_note = product.metafields.custom.pair_note.value -%}
+        {%- if pair_note != blank -%}
+          {%- comment -%} A fixed note on the product wins over the calculated one. {%- endcomment -%}
+          <span class="buy__note">{{ pair_note }}</span>
+        {%- elsif section.settings.pair_template != blank -%}
+          {%- assign pair_price = v.price | times: 2 | money -%}
+          <span class="buy__note" data-pair-note data-pair-template="{{ section.settings.pair_template | escape }}">
+            {{- section.settings.pair_template | replace: '{{price}}', pair_price -}}
+          </span>
+        {%- endif -%}
+      </div>
+
+      {%- assign summary = product.metafields.custom.summary.value -%}
+      {%- if summary != blank -%}<p class="buy__summary">{{ summary }}</p>{%- endif -%}
+
+      {%- form 'product', product, data-product-form: true -%}
+        <input type="hidden" name="id" value="{{ v.id }}" data-variant-id>
+
+        {%- unless product.has_only_default_variant -%}
+          {%- for option in product.options_with_values -%}
+            <fieldset class="opt" data-opt-group data-opt-index="{{ forloop.index0 }}" style="margin-bottom:16px">
+              <legend>{{ option.name }}</legend>
+              <div class="opt__row">
+                {%- for value in option.values -%}
+                  <button class="opt__btn" type="button" data-value="{{ value | escape }}"
+                          aria-pressed="{% if option.selected_value == value %}true{% else %}false{% endif %}">{{ value }}</button>
+                {%- endfor -%}
+              </div>
+            </fieldset>
+          {%- endfor -%}
+        {%- endunless -%}
+
+        <div class="buy__actions">
+          <div class="qty" data-qty>
+            <button type="button" data-qty-step="-1" aria-label="Decrease quantity">&minus;</button>
+            <input type="number" name="quantity" value="{{ section.settings.default_qty | default: 1 }}" min="1" aria-label="Quantity" data-qty-input>
+            <button type="button" data-qty-step="1" aria-label="Increase quantity">+</button>
+          </div>
+          <button class="btn" type="submit"
+                  data-add-text="{{ add_label | escape }}"
+                  data-sold-text="{{ sold_label | escape }}"
+                  {% unless product.available %}disabled{% endunless %}>
+            <span data-add-label>{% if product.available %}{{ add_label }}{% else %}{{ sold_label }}{% endif %}</span>
+            <span class="btn__total" data-line-total hidden></span>
+          </button>
+        </div>
+      {%- endform -%}
+
+      {%- if section.settings.delivery_line != blank -%}
+        <p class="buy__delivery">{{ section.settings.delivery_line }}</p>
+      {%- endif -%}
+
+      <script type="application/json" data-variant-json>
+        [
+          {%- for variant in product.variants -%}
+            {
+              "id": {{ variant.id }},
+              "options": {{ variant.options | json }},
+              "available": {{ variant.available }},
+              "price": {{ variant.price }},
+              "price_html": {{ variant.price | money | json }}
+            }{% unless forloop.last %},{% endunless %}
+          {%- endfor -%}
+        ]
+      </script>
+
+      <div class="pdp-acc">
+        {%- assign spec_rows = section.blocks | where: 'type', 'spec' -%}
+        {%- if spec_rows.size > 0 or product.description != blank -%}
+          <details open>
+            <summary>{{ section.settings.spec_label }}</summary>
+            <div class="pdp-acc__body">
+              {%- if product.description != blank -%}<div class="rte">{{ product.description }}</div>{%- endif -%}
+              {%- if spec_rows.size > 0 -%}
+                <table class="spec-table">
+                  <caption class="visually-hidden">Specifications</caption>
+                  <tbody>
+                    {%- for block in spec_rows -%}
+                      <tr {{ block.shopify_attributes }}><th scope="row">{{ block.settings.label }}</th><td>{{ block.settings.value }}</td></tr>
+                    {%- endfor -%}
+                  </tbody>
+                </table>
+              {%- endif -%}
+            </div>
+          </details>
+        {%- endif -%}
+
+        {%- if section.settings.delivery_body != blank -%}
+          <details>
+            <summary>{{ section.settings.delivery_label }}</summary>
+            <div class="pdp-acc__body rte">{{ section.settings.delivery_body }}</div>
+          </details>
+        {%- endif -%}
+
+        {%- if section.settings.warranty_body != blank -%}
+          <details>
+            <summary>{{ section.settings.warranty_label }}</summary>
+            <div class="pdp-acc__body rte">{{ section.settings.warranty_body }}</div>
+          </details>
+        {%- endif -%}
+
+        {%- assign faq_blocks = section.blocks | where: 'type', 'faq' -%}
+        {%- if faqs != blank or faq_blocks.size > 0 -%}
+          <details>
+            <summary>{{ section.settings.faq_label }}</summary>
+            <div class="pdp-acc__body">
+              <div class="faq faq--nested">
+                {%- if faqs != blank -%}
+                  {%- for item in faqs -%}
+                    <details>
+                      <summary>{{ item.question }}</summary>
+                      <div class="faq__body rte">{{ item.answer | metafield_tag }}</div>
+                    </details>
+                  {%- endfor -%}
+                {%- else -%}
+                  {%- for block in faq_blocks -%}
+                    <details {{ block.shopify_attributes }}>
+                      <summary>{{ block.settings.question }}</summary>
+                      <div class="faq__body rte">{{ block.settings.answer }}</div>
+                    </details>
+                  {%- endfor -%}
+                {%- endif -%}
+              </div>
+            </div>
+          </details>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{%- assign assure_blocks = section.blocks | where: 'type', 'assure' -%}
+{%- if assure_blocks.size > 0 -%}
+  <section class="trust">
+    <div class="wrap trust__grid">
+      {%- for block in assure_blocks -%}
+        <div class="trust__item" {{ block.shopify_attributes }}>
+          {% render 'icon', icon: block.settings.icon %}
+          <div>
+            <p class="trust__title">{{ block.settings.title }}</p>
+            {%- if block.settings.note != blank -%}<p class="trust__note">{{ block.settings.note }}</p>{%- endif -%}
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </section>
+{%- endif -%}
+
+{%- if section.settings.related_collection != blank -%}
+<section class="band band--tight band--light pdp-rail" data-rail-root>
+  <div class="wrap rail-head">
+    <div>
+      <h2 class="rail-head__heading">{{ section.settings.related_heading }}</h2>
+      {%- if section.settings.related_note != blank -%}
+        <p class="rail-head__note">{{ section.settings.related_note }}</p>
+      {%- endif -%}
+    </div>
+    <div class="rail-nav">
+      <button class="circ" type="button" data-rail-prev aria-label="Previous">{% render 'icon', icon: 'chevron-left' %}</button>
+      <button class="circ" type="button" data-rail-next aria-label="Next">{% render 'icon', icon: 'chevron-right' %}</button>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="rail" data-rail>
+      {%- for p in section.settings.related_collection.products limit: 10 -%}
+        {%- unless p.id == product.id -%}{% render 'product-card', card_product: p %}{%- endunless -%}
+      {%- endfor -%}
+    </div>
+    <div class="dots" data-rail-dots aria-hidden="true"></div>
+  </div>
+</section>
+{%- endif -%}
+
+<div class="pdp-bar" data-pdp-bar hidden>
+  <div class="pdp-bar__info">
+    <span class="pdp-bar__title">{{ product.title }}</span>
+    <span data-variant-price>{% render 'price', target: v %}</span>
+  </div>
+  <button class="btn" type="button" data-pdp-bar-add {% unless product.available %}disabled{% endunless %}>
+    {% if product.available %}{{ add_label }}{% else %}{{ sold_label }}{% endif %}
+  </button>
+</div>
+
+{% schema %}
+{
+  "name": "Product",
+  "settings": [
+    { "type": "text", "id": "stock_badge", "label": "Stock badge", "default": "In stock" },
+    { "type": "text", "id": "add_label", "label": "Add to cart label", "default": "Add to bag" },
+    { "type": "text", "id": "sold_label", "label": "Sold out label", "default": "Sold out" },
+    { "type": "text", "id": "pair_template", "label": "Per-pair note", "info": "Uses {{price}} for twice the selected variant price. Leave blank to hide. A Pair note metafield on the product overrides this.", "default": "{{price}} per pair" },
+    { "type": "text", "id": "delivery_line", "label": "Line under add to cart", "default": "Free delivery over €150 · Dispatched in 1–2 days" },
+    { "type": "number", "id": "default_qty", "label": "Default quantity", "default": 1 },
+    { "type": "header", "content": "Accordions" },
+    { "type": "text", "id": "spec_label", "label": "First accordion", "default": "Specifications" },
+    { "type": "text", "id": "delivery_label", "label": "Second accordion", "default": "Delivery and returns" },
+    { "type": "richtext", "id": "delivery_body", "label": "Delivery and returns copy", "default": "<p>Dispatched in 1 to 2 working days. Free delivery on orders over €150. You have 14 days to change your mind under EU distance selling rules, and 30 days to return unused items in their original packaging.</p>" },
+    { "type": "text", "id": "warranty_label", "label": "Third accordion", "default": "Warranty" },
+    { "type": "richtext", "id": "warranty_body", "label": "Warranty copy" },
+    { "type": "text", "id": "faq_label", "label": "Fourth accordion", "default": "Questions" },
+    { "type": "header", "content": "Build the set" },
+    { "type": "collection", "id": "related_collection", "label": "Collection" },
+    { "type": "text", "id": "related_heading", "label": "Heading", "default": "Build the set" },
+    { "type": "text", "id": "related_note", "label": "Note", "default": "What people pair this with" }
+  ],
+  "blocks": [
+    {
+      "type": "spec",
+      "name": "Specification row",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Diameter" },
+        { "type": "text", "id": "value", "label": "Value", "default": "450mm IWF" }
+      ]
+    },
+    {
+      "type": "assure",
+      "name": "Assurance",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "truck", "label": "Delivery" },
+            { "value": "shield-check", "label": "Warranty" },
+            { "value": "refresh", "label": "Returns" },
+            { "value": "check", "label": "Tick" },
+            { "value": "plate", "label": "Plate" }
+          ],
+          "default": "truck"
+        },
+        { "type": "text", "id": "title", "label": "Title", "default": "Irish warehouse" },
+        { "type": "text", "id": "note", "label": "Note", "default": "Next-day to most counties" }
+      ]
+    },
+    {
+      "type": "faq",
+      "name": "Question (fallback)",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "Do I need two?" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Plates are sold singly so you can build the loading you want. Most people buy in pairs.</p>" }
+      ]
+    }
+  ],
+  "default": {
+    "blocks": [
+      { "type": "spec", "settings": { "label": "Diameter", "value": "450mm IWF" } },
+      { "type": "spec", "settings": { "label": "Collar", "value": "50mm stainless insert" } },
+      { "type": "spec", "settings": { "label": "Material", "value": "Virgin rubber" } },
+      { "type": "assure", "settings": { "icon": "truck", "title": "Irish warehouse", "note": "Next-day to most counties" } },
+      { "type": "assure", "settings": { "icon": "shield-check", "title": "3-year warranty", "note": "Covers drop damage" } },
+      { "type": "assure", "settings": { "icon": "refresh", "title": "30-day returns", "note": "Unused, in packaging" } }
+    ]
+  }
+}
+{% endschema %}
