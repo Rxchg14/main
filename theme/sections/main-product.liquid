@@ -148,13 +148,6 @@
           </details>
         {%- endif -%}
 
-        {%- if section.settings.warranty_body != blank -%}
-          <details>
-            <summary>{{ section.settings.warranty_label }}</summary>
-            <div class="pdp-acc__body rte">{{ section.settings.warranty_body }}</div>
-          </details>
-        {%- endif -%}
-
         {%- assign faq_blocks = section.blocks | where: 'type', 'faq' -%}
         {%- if faqs != blank or faq_blocks.size > 0 -%}
           <details>
@@ -184,23 +177,6 @@
     </div>
   </div>
 </section>
-
-{%- assign assure_blocks = section.blocks | where: 'type', 'assure' -%}
-{%- if assure_blocks.size > 0 -%}
-  <section class="trust">
-    <div class="wrap trust__grid">
-      {%- for block in assure_blocks -%}
-        <div class="trust__item" {{ block.shopify_attributes }}>
-          {% render 'icon', icon: block.settings.icon %}
-          <div>
-            <p class="trust__title">{{ block.settings.title }}</p>
-            {%- if block.settings.note != blank -%}<p class="trust__note">{{ block.settings.note }}</p>{%- endif -%}
-          </div>
-        </div>
-      {%- endfor -%}
-    </div>
-  </section>
-{%- endif -%}
 
 {%- if section.settings.related_collection != blank -%}
 <section class="band band--tight band--light pdp-rail" data-rail-root>
@@ -251,9 +227,7 @@
     { "type": "text", "id": "spec_label", "label": "First accordion", "default": "Specifications" },
     { "type": "text", "id": "delivery_label", "label": "Second accordion", "default": "Delivery and returns" },
     { "type": "richtext", "id": "delivery_body", "label": "Delivery and returns copy", "default": "<p>Dispatched in 1 to 2 working days. Free delivery on orders over €150. You have 14 days to change your mind under EU distance selling rules, and 30 days to return unused items in their original packaging.</p>" },
-    { "type": "text", "id": "warranty_label", "label": "Third accordion", "default": "Warranty" },
-    { "type": "richtext", "id": "warranty_body", "label": "Warranty copy" },
-    { "type": "text", "id": "faq_label", "label": "Fourth accordion", "default": "Questions" },
+    { "type": "text", "id": "faq_label", "label": "Third accordion", "default": "Questions" },
     { "type": "header", "content": "Build the set" },
     { "type": "collection", "id": "related_collection", "label": "Collection" },
     { "type": "text", "id": "related_heading", "label": "Heading", "default": "Build the set" },
@@ -269,27 +243,6 @@
       ]
     },
     {
-      "type": "assure",
-      "name": "Assurance",
-      "settings": [
-        {
-          "type": "select",
-          "id": "icon",
-          "label": "Icon",
-          "options": [
-            { "value": "truck", "label": "Delivery" },
-            { "value": "shield-check", "label": "Warranty" },
-            { "value": "refresh", "label": "Returns" },
-            { "value": "check", "label": "Tick" },
-            { "value": "plate", "label": "Plate" }
-          ],
-          "default": "truck"
-        },
-        { "type": "text", "id": "title", "label": "Title", "default": "Irish warehouse" },
-        { "type": "text", "id": "note", "label": "Note", "default": "Next-day to most counties" }
-      ]
-    },
-    {
       "type": "faq",
       "name": "Question (fallback)",
       "settings": [
@@ -302,10 +255,7 @@
     "blocks": [
       { "type": "spec", "settings": { "label": "Diameter", "value": "450mm IWF" } },
       { "type": "spec", "settings": { "label": "Collar", "value": "50mm stainless insert" } },
-      { "type": "spec", "settings": { "label": "Material", "value": "Virgin rubber" } },
-      { "type": "assure", "settings": { "icon": "truck", "title": "Irish warehouse", "note": "Next-day to most counties" } },
-      { "type": "assure", "settings": { "icon": "shield-check", "title": "3-year warranty", "note": "Covers drop damage" } },
-      { "type": "assure", "settings": { "icon": "refresh", "title": "30-day returns", "note": "Unused, in packaging" } }
+      { "type": "spec", "settings": { "label": "Material", "value": "Virgin rubber" } }
     ]
   }
 }

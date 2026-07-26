@@ -17,6 +17,11 @@
 /* ---------- grid ---------- */
 .pdp-light .pdp{grid-template-columns:minmax(0,44%) minmax(0,1fr);gap:clamp(20px,2.6vw,44px)}
 
+/* The buy column is the tall one once the accordions are open, so the gallery
+   is what holds still. base.css sticks .buy instead, which does nothing here —
+   a sticky element taller than the viewport never gets to stick. */
+.pdp-light .gallery{position:sticky;top:80px;align-self:start}
+
 /* ---------- gallery ---------- */
 .pdp-light .gallery__thumbs{grid-template-columns:repeat(4,1fr);gap:6px}
 .pdp-light .gallery__thumbs button{border-color:rgba(20,18,16,.12)}
@@ -24,7 +29,7 @@
 .pdp-light .gallery__flag{color:#2C1405}
 
 /* ---------- buy box ---------- */
-.pdp-light .buy{gap:16px}
+.pdp-light .buy{gap:16px;position:static}
 .pdp-light .buy__title{
   font-size:clamp(1.35rem,2vw,1.65rem);font-weight:300;letter-spacing:-.01em;
   line-height:1.15;text-transform:none;color:var(--ink);margin:4px 0 0;
@@ -70,27 +75,9 @@
 .pdp-light .faq--nested details{border-top-color:var(--line-l)}
 .pdp-light .faq--nested summary{color:var(--ink)}
 .pdp-light .faq__body{color:var(--on-light-2)}
-
-/* ==========================================================================
-   Assurance strip — Irish warehouse / warranty / returns
-   ========================================================================== */
-
-.trust{
-  background:var(--light-2);color:var(--ink);
-  padding-block:clamp(16px,2vw,26px);
-}
-.trust__grid{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:clamp(12px,1.6vw,24px);
-}
-.trust__item{display:flex;gap:10px;align-items:flex-start;min-width:0}
-.trust__item svg{width:18px;height:18px;flex:none;margin-top:1px;color:var(--accent)}
-.trust__title{font-size:.78rem;font-weight:500;margin:0;color:var(--ink)}
-.trust__note{font-size:.72rem;color:var(--mute);margin:2px 0 0}
-
-@media (max-width:720px){
-  .trust__grid{grid-template-columns:1fr;gap:12px}
-}
+/* base.css gives every .faq detail a bottom border; on the last one it lands
+   directly on the accordion's own bottom border and reads as a double rule. */
+.pdp-light .faq--nested details:last-child{border-bottom:0}
 
 /* ==========================================================================
    Build the set — light rail
@@ -108,5 +95,6 @@
 /* ---------- responsive ---------- */
 @media (max-width:980px){
   .pdp-light .pdp{grid-template-columns:1fr}
+  .pdp-light .gallery{position:static}
   .pdp-light .buy__delivery{text-align:left}
 }
